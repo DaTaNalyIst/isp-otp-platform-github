@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: isp-otp
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: isp-otp-config
+  namespace: isp-otp
+data:
+  APP_ENV: "production"
+  DEBUG: "false"
+  SMS_PROVIDER: "africas_talking"
+  EMAIL_PROVIDER: "ses"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "15"
+  REFRESH_TOKEN_EXPIRE_DAYS: "7"
+  OTP_EXPIRY_MINUTES: "10"
+---
+# Secrets are NOT defined here — create via:
+#   kubectl create secret generic isp-otp-secrets \
+#     --namespace isp-otp \
+#     --from-literal=DATABASE_URL=... \
+#     --from-literal=REDIS_URL=... \
+#     --from-literal=SECRET_KEY=... \
+#     --from-literal=JWT_SECRET_KEY=...
+# Or manage via External Secrets Operator + AWS Secrets Manager / Vault.
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: isp-otp-ingress
+  namespace: isp-otp
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/rate-limit: "60"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+    - hosts:
+        - portal.yourdomain.com
+        - admin.yourdomain.com
+      secretName: isp-otp-tls
+  rules:
+    - host: portal.yourdomain.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: isp-otp-api
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: isp-otp-frontend
+                port:
+                  number: 80

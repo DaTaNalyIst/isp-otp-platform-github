@@ -1,0 +1,19 @@
+# CODEOWNERS — automatic review requests
+# See https://docs.github.com/articles/about-code-owners
+
+* @your-org/maintainers
+
+/backend/                          @your-org/backend-team
+/backend/app/core/security.py      @your-org/security-team
+/backend/app/services/auth_service.py @your-org/security-team
+/backend/app/services/otp_service.py  @your-org/security-team
+
+/frontend/                         @your-org/frontend-team
+/mobile/                           @your-org/mobile-team
+
+/nginx/                            @your-org/devops-team
+/docker-compose.yml                @your-org/devops-team
+/.github/workflows/                @your-org/devops-team
+/infrastructure/                   @your-org/devops-team
+
+/docs/security/                    @your-org/security-team
